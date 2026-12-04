@@ -1,5 +1,5 @@
 // Super Fit Admin Dashboard - core, overview, orders
-import * as FB from "./firebase.js";
+import * as FB from "./firebase.js?v=4";
 import { DEFAULT_CATALOG } from "./catalog.js";
 import { SITE_CONFIG } from "./config.js";
 
@@ -458,7 +458,7 @@ export { FB, fail, busy };
 // ====================================================================
 //  Boot (auth)
 // ====================================================================
-import "./dashboard-views.js";
+import "./dashboard-views.js?v=4";
 
 const gateErr = (m) => ($("#gateErr").textContent = m);
 let poll;

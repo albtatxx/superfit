@@ -136,6 +136,7 @@ import {
   updateDoc,
   query,
   orderBy,
+  onSnapshot,
 } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
 export async function fetchOrders() {
@@ -267,24 +268,55 @@ export async function saveSettings(s) {
 
 // ---- Products ----
 export async function fetchCatalog() {
-  let remote = [];
-  try { remote = await listAll("products"); } catch {}
+  let remote = null;
+  try { remote = await listAll("products"); } catch (e) { console.warn("fetchCatalog remote:", e.message); }
   const local = lsGet("superfit_dash_products", []);
-  const map = new Map();
-  remote.forEach((p) => map.set(p.id, p));
-  local.forEach((p) => {
-    const ex = map.get(p.id);
-    if (!ex || (p.updatedAtMs || 0) >= (ex.updatedAtMs || 0)) map.set(p.id, p);
-  });
-  return [...map.values()];
+  if (remote && remote.length) {
+    // Prefer Firestore live data so every device sees the latest images/prices immediately
+    const map = new Map();
+    remote.forEach((p) => map.set(p.id, p));
+    local.forEach((p) => {
+      if (!map.has(p.id) && p.localOnly) map.set(p.id, p);
+    });
+    const merged = [...map.values()];
+    lsSet("superfit_dash_products", merged);
+    return merged;
+  }
+  return local;
+}
+export function watchCatalog(cb) {
+  try {
+    return onSnapshot(collection(db, "products"), (snap) => {
+      const list = snap.docs.map((d) => ({ ...d.data(), id: d.id }));
+      if (list.length) {
+        lsSet("superfit_dash_products", list);
+        cb(list);
+      }
+    }, (e) => console.warn("watchCatalog:", e.message));
+  } catch (e) {
+    console.warn("watchCatalog init:", e.message);
+    return () => {};
+  }
 }
 export async function upsertProduct(p) {
   const clean = cleanObj({ ...p, updatedAtMs: Date.now() });
+  delete clean.localOnly;
+  let synced = false;
+  let error = "";
+  try {
+    // Full document write so old img2 / stale fields are completely overwritten
+    await setDoc(doc(db, "products", clean.id), clean);
+    synced = true;
+  } catch (e) {
+    error = e?.code || e?.message || String(e);
+    console.warn("Firestore product sync failed:", error);
+  }
   const local = lsGet("superfit_dash_products", []);
+  const savedLocal = synced ? clean : { ...clean, localOnly: true };
   const i = local.findIndex((x) => x.id === clean.id);
-  if (i >= 0) local[i] = clean; else local.unshift(clean);
+  if (i >= 0) local[i] = savedLocal; else local.unshift(savedLocal);
   lsSet("superfit_dash_products", local);
-  try { await setDoc(doc(db, "products", clean.id), clean, { merge: true }); return true; } catch (e) { console.warn("Firestore product sync:", e.message); return false; }
+  return { synced, error };
 }
 export async function removeProduct(id) {
   const local = lsGet("superfit_dash_products", []).filter((x) => x.id !== id);

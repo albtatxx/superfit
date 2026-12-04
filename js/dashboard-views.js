@@ -66,7 +66,7 @@ register("products", (el) => {
   }));
 });
 
-function compress(file, maxW = 800, q = 0.78) {
+function compress(file, maxW = 720, q = 0.72) {
   return new Promise((resolve, reject) => {
     const r = new FileReader();
     r.onerror = reject;
@@ -77,7 +77,9 @@ function compress(file, maxW = 800, q = 0.78) {
         const sc = Math.min(1, maxW / img.width);
         const c = document.createElement("canvas"); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
         c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-        resolve(c.toDataURL("image/jpeg", q));
+        let out = c.toDataURL("image/jpeg", q);
+        if (out.length > 280000) out = c.toDataURL("image/jpeg", 0.56);
+        resolve(out);
       };
       img.src = r.result;
     };
@@ -100,15 +102,38 @@ function productModal(id, preset) {
       <div class="field"><label>Visibility</label><select id="fVis"><option value="1" ${p.visible !== false ? "selected" : ""}>Visible in store</option><option value="0" ${p.visible === false ? "selected" : ""}>Hidden</option></select></div>
       <div class="field full"><label>Description</label><textarea id="fDesc">${esc(p.desc || "")}</textarea></div>
       <div class="field"><label>Main image</label><div class="img-up"><img id="prev1" src="${esc(p.img)}"><div class="col"><input type="file" id="up1" accept="image/*"><input id="fImg" placeholder="or image path / URL" value="${esc(p.img && !p.img.startsWith("data:") ? p.img : "")}"></div></div></div>
-      <div class="field"><label>Hover image (optional)</label><div class="img-up"><img id="prev2" src="${esc(p.img2)}"><div class="col"><input type="file" id="up2" accept="image/*"><input id="fImg2" placeholder="or image path / URL" value="${esc(p.img2 && !p.img2.startsWith("data:") ? p.img2 : "")}"></div></div></div>
+      <div class="field"><label>Hover image (optional) / صورة إضافية عند الوقوف</label><div class="img-up"><img id="prev2" src="${esc(p.img2 || p.img)}"><div class="col"><input type="file" id="up2" accept="image/*"><div style="display:flex;gap:6px"><input id="fImg2" style="flex:1" placeholder="رابط أو مسار الصورة" value="${esc(p.img2 && !p.img2.startsWith("data:") ? p.img2 : "")}"><button type="button" class="btn sm danger" id="clrImg2">مسح</button></div></div></div></div>
     </div></div>
     <div class="modal-f"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn primary">${isNew ? "Add product" : "Save changes"}</button></div></form>`, { large: true });
   const data = { img: p.img || "", img2: p.img2 || "" };
   const bindImg = (n, key, pathInput) => {
-    $("#up" + n).addEventListener("change", async (e) => { const f = e.target.files[0]; if (!f) return; try { data[key] = await compress(f); $("#prev" + n).src = data[key]; $(pathInput).value = ""; toast(`Image ready (${Math.round(data[key].length / 1024)} KB)`, "info"); } catch { toast("Could not read image", "err"); } });
-    $(pathInput).addEventListener("input", (e) => { data[key] = e.target.value.trim(); $("#prev" + n).src = data[key]; });
+    $("#up" + n).addEventListener("change", async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      try {
+        data[key] = await compress(f);
+        $("#prev" + n).src = data[key];
+        $(pathInput).value = "";
+        // When main image changes, wipe old hover image so the old photo never appears anywhere
+        if (key === "img") {
+          data.img2 = "";
+          $("#prev2").src = data.img;
+          $("#fImg2").value = "";
+        }
+        toast(`الصورة جاهزة (${Math.round(data[key].length / 1024)} KB)`, "info");
+      } catch { toast("تعذر قراءة الصورة", "err"); }
+    });
+    $(pathInput).addEventListener("input", (e) => {
+      data[key] = e.target.value.trim();
+      $("#prev" + n).src = data[key];
+      if (key === "img") {
+        data.img2 = "";
+        $("#prev2").src = data.img;
+        $("#fImg2").value = "";
+      }
+    });
   };
   bindImg(1, "img", "#fImg"); bindImg(2, "img2", "#fImg2");
+  $("#clrImg2")?.addEventListener("click", () => { data.img2 = ""; $("#fImg2").value = ""; $("#prev2").src = data.img || ""; toast("تم مسح الصورة الإضافية", "info"); });
   $("#pForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!data.img) return toast("Please add a main image", "err");
@@ -116,15 +141,15 @@ function productModal(id, preset) {
       ...(isNew ? {} : p), id: isNew ? `${slug($("#fTitle").value)}-${Date.now().toString(36)}` : p.id,
       title: $("#fTitle").value.trim(), cat: $("#fCat").value.trim().toUpperCase(), section: $("#fSec").value,
       price: Number($("#fPrice").value), reg: Number($("#fReg").value) || 0, stock: Math.max(0, Number($("#fStock").value)),
-      visible: $("#fVis").value === "1", desc: $("#fDesc").value.trim(), img: data.img, img2: data.img2 || data.img, colors: p.colors || [], deleted: false,
+      visible: $("#fVis").value === "1", desc: $("#fDesc").value.trim(), img: data.img, img2: (data.img2 && data.img2 !== data.img) ? data.img2 : "", colors: p.colors || [], deleted: false,
     };
     if (out.reg && out.reg <= out.price) out.reg = 0;
     if ((out.img.length + out.img2.length) > 900000) return toast("Images are too large for one product. Use smaller images or paste an image path.", "err");
     try {
-      await ensureSeeded(); const synced = await FB.upsertProduct(out);
+      await ensureSeeded(); const res = await FB.upsertProduct(out);
       const i = state.products.findIndex((x) => x.id === out.id);
       if (i >= 0) state.products[i] = out; else state.products.unshift(out);
-      closeModal(); toast(synced ? (isNew ? "تمت إضافة المنتج وحفظ الصورة في Firestore بنجاح ✓" : "تم حفظ التعديلات والصورة في Firestore بنجاح ✓") : (isNew ? "تمت إضافة المنتج محلياً (تأكد من صلاحيات Firestore)" : "تم حفظ التعديلات محلياً")); render();
+      closeModal(); if (res?.synced) { toast(isNew ? "تمت إضافة المنتج وحفظ الصورة للجميع بنجاح ✓" : "تم تحديث الصورة والمنتج للجميع بنجاح ✓"); } else { toast("تحذير: اتحفظت على جهازك فقط! السبب: " + (res?.error || "صلاحيات Firestore"), "err"); } render();
     } catch (err) { fail(err, "Saving product"); }
   });
 }

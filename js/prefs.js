@@ -460,5 +460,25 @@
     document.querySelectorAll("[data-lang-toggle]").forEach((b) => b.addEventListener("click", toggleLang));
     document.querySelectorAll("[data-theme-toggle]").forEach((b) => b.addEventListener("click", toggleTheme));
     applyLang(getLang());
+    // Mobile side drawer
+    const drawer = document.getElementById("mobileDrawer");
+    const backdrop = document.getElementById("mobileDrawerBackdrop");
+    const openDrawer = () => {
+      if (!drawer) return;
+      drawer.classList.add("open");
+      backdrop?.classList.add("open");
+      document.body.style.overflow = "hidden";
+    };
+    const closeDrawer = () => {
+      if (!drawer) return;
+      drawer.classList.remove("open");
+      backdrop?.classList.remove("open");
+      document.body.style.overflow = "";
+    };
+    document.querySelectorAll("[data-drawer-open]").forEach((b) => b.addEventListener("click", openDrawer));
+    document.querySelectorAll("[data-drawer-close]").forEach((b) => b.addEventListener("click", closeDrawer));
+    backdrop?.addEventListener("click", closeDrawer);
+    drawer?.querySelectorAll("a").forEach((a) => a.addEventListener("click", closeDrawer));
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); });
   });
 })();
