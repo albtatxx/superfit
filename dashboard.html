@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>سوبر فيت — لوحة التحكم</title>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="icon" type="image/png" href="./images/superfit-favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/dashboard.css">
+  <script src="./js/prefs.js"></script>
+  <style>
+    @font-face { font-family: 'Barlow'; src: url('./fonts/barlow_n5.a193a1990790eba0cc5cca569d23799830e90f07.woff2') format('woff2'); font-weight: 500; }
+    @font-face { font-family: 'Barlow'; src: url('./fonts/barlow_n7.691d1d11f150e857dcbc1c10ef03d825bc378d81.woff2') format('woff2'); font-weight: 700; }
+    .gate-prefs { display: flex; gap: 8px; justify-content: center; margin-bottom: 18px; }
+  </style>
+</head>
+<body>
+  <div class="loader" id="loader"></div>
+
+  <!-- ===== Auth gate ===== -->
+  <div class="gate" id="gate">
+    <form class="gate-card" id="gateForm">
+      <div class="gate-prefs">
+        <button type="button" class="btn sm" data-theme-toggle>بيج فاتح</button>
+        <button type="button" class="btn sm" data-lang-toggle>EN</button>
+      </div>
+      <img class="glogo" src="./images/superfit-wordmark-light.png" alt="Super Fit">
+      <h1 id="gateTitle">لوحة تحكم الإدارة</h1>
+      <p id="gateSub">سجّل الدخول لإدارة المتجر والطلبات والمنتجات.</p>
+      <div class="field"><label for="gUser" id="gateUserLbl">اسم المستخدم</label><input id="gUser" type="text" required autocomplete="username" placeholder="اسم المستخدم"></div>
+      <div class="field"><label for="gPass" id="gatePassLbl">كلمة المرور</label><input id="gPass" type="password" required autocomplete="current-password" placeholder="••••••••"></div>
+      <button class="btn primary" style="width:100%;justify-content:center;padding:12px;margin-top:6px" id="gBtn" type="submit">تسجيل الدخول</button>
+      <div class="gate-err" id="gateErr"></div>
+      <div class="gate-note"><a href="./index.html" id="gateBack" style="color:var(--muted)">&rarr; العودة للمتجر</a></div>
+    </form>
+  </div>
+
+  <!-- ===== App ===== -->
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="side-brand"><img src="./images/superfit-wordmark-light.png" alt="Super Fit"><small id="sideSub">لوحة تحكم سوبر فيت</small></div>
+      <nav class="nav" id="nav"></nav>
+      <div class="side-foot">
+        <div class="who" id="whoAmI"></div>
+        <button class="btn sm" id="logoutBtn" style="width:100%;justify-content:center">تسجيل الخروج</button>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <button class="burger" id="burger" aria-label="Menu">&#9776;</button>
+        <div><h1 id="pageTitle">نظرة عامة</h1><div class="sub" id="pageSub"></div></div>
+        <div class="spacer"></div>
+        <button class="btn sm" data-theme-toggle>بيج فاتح</button>
+        <button class="btn sm" data-lang-toggle>EN</button>
+        <button class="btn" id="refreshBtn">&#8635; <span id="syncLbl">تحديث</span></button>
+        <a class="btn primary" href="./index.html" target="_blank" id="viewStoreBtn">عرض المتجر &nearr;</a>
+      </header>
+      <main class="content" id="content">
+        <section class="view" id="v-overview"></section>
+        <section class="view" id="v-orders"></section>
+        <section class="view" id="v-products"></section>
+        <section class="view" id="v-customers"></section>
+        <section class="view" id="v-coupons"></section>
+        <section class="view" id="v-newsletter"></section>
+        <section class="view" id="v-settings"></section>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="modalBg"><div class="modal" id="modal"></div></div>
+  <div class="toasts" id="toasts"></div>
+
+  <script>
+    if (location.protocol === "file:") {
+      var e = document.getElementById("gateErr");
+      if (e) e.textContent = "لا تفتح الملف مباشرة — شغّل ملف open.bat ثم افتح http://localhost:8080/dashboard.html";
+    }
+  </script>
+  <script type="module" src="./js/dashboard.js?v=2"></script>
+</body>
+</html>

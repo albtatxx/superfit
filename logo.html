@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Super Fit — Official Brand Logo &amp; Identity</title>
+  <link rel="icon" type="image/png" href="./images/superfit-favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/style.css">
+  <script src="./js/prefs.js"></script>
+</head>
+<body>
+  <div class="announcement-bar">
+    <div class="marquee-track">
+      <span data-i18n="logo_ann1">الهوية البصرية لسوبر فيت</span><span class="dot">•</span>
+      <span data-i18n="logo_ann2">الشعار الرسمي ونظام الألوان</span><span class="dot">•</span>
+      <span data-i18n="logo_ann3">النسخة السوداء والبيج والذهبي</span>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="./index.html" class="logo-link" aria-label="Super Fit">
+        <img src="./images/superfit-wordmark.png" alt="Super Fit">
+      </a>
+      <ul class="nav-links">
+        <li><a href="./index.html" data-i18n="nav_home">الرئيسية</a></li>
+        <li><a href="./index.html#shop-the-look" data-i18n="nav_look">تسوق الإطلالة</a></li>
+        <li><a href="./index.html#arrivals" data-i18n="nav_w26">شتاء 26</a></li>
+        <li><a href="./logo.html" data-i18n="nav_logo">الشعار</a></li>
+        <li><a href="./dashboard.html" data-i18n="nav_dash">لوحة التحكم</a></li>
+      </ul>
+      <div class="header-actions">
+        <button class="pref-btn" data-theme-toggle aria-label="Toggle Theme">بيج فاتح</button>
+        <button class="pref-btn" data-lang-toggle aria-label="Switch Language">EN</button>
+        <a href="./index.html" class="btn-primary" style="padding:10px 20px;font-size:12px;" data-i18n="nav_back">العودة للمتجر</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="section-header">
+      <div>
+        <div class="section-eyebrow" data-i18n="logo_eyebrow">الهوية البصرية</div>
+        <h1 class="section-title" data-i18n="logo_title">شعار سوبر فيت الرسمي</h1>
+      </div>
+      <a href="./images/superfit-logo.jpg" download="superfit-logo.jpg" class="btn-primary" style="padding:10px 22px;font-size:13px;" data-i18n="logo_dl">تحميل الشعار الأصلي</a>
+    </div>
+
+    <div class="logo-stage" id="logoStage">
+      <img class="main-logo" id="stageLogo"  src="./images/superfit-lockup.png" alt="Super Fit Official Logo" style="filter: brightness(0) invert(1);">
+      <div class="logo-bg-btns">
+        <button class="filter-pill active" data-bg="#141414" data-filter="brightness(0) invert(1)" data-i18n="sw_charcoal">فحمي داكن (#141414)</button>
+        <button class="filter-pill" data-bg="#0B0B0B" data-filter="brightness(0) invert(1)" data-i18n="sw_obsidian">أسود أوبسيديان (#0B0B0B)</button>
+        <button class="filter-pill" data-bg="#E4E1DA" data-filter="brightness(0.08)" data-i18n="sw_cream">بيج دافئ (#E4E1DA)</button>
+        <button class="filter-pill" data-bg="#D4AF37" data-filter="brightness(0.08)" data-i18n="sw_gold">ذهبي ملكي (#D4AF37)</button>
+      </div>
+    </div>
+
+    <div class="section-header" style="margin-top:56px;">
+      <div>
+        <div class="section-eyebrow" data-i18n="logo_tokens">ألوان العلامة التجارية</div>
+        <h2 class="section-title" data-i18n="logo_system">نظام الألوان والشعار</h2>
+      </div>
+    </div>
+
+    <div class="palette-grid">
+      <div class="swatch-card">
+        <div class="swatch-color" style="background:#0B0B0B;"></div>
+        <div class="swatch-meta"><strong>Obsidian Black</strong><span>#0B0B0B — Primary Background</span></div>
+      </div>
+      <div class="swatch-card">
+        <div class="swatch-color" style="background:#141414;"></div>
+        <div class="swatch-meta"><strong>Charcoal</strong><span>#141414 — Header &amp; Hero</span></div>
+      </div>
+      <div class="swatch-card">
+        <div class="swatch-color" style="background:#E9E4D8;"></div>
+        <div class="swatch-meta"><strong>Soft Cream</strong><span>#E9E4D8 — Primary CTA</span></div>
+      </div>
+      <div class="swatch-card">
+        <div class="swatch-color" style="background:#D4AF37;"></div>
+        <div class="swatch-meta"><strong>Crown Gold</strong><span>#D4AF37 — Luxury Accents</span></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const stage = document.getElementById("logoStage");
+    const logo = document.getElementById("stageLogo");
+    document.querySelectorAll(".logo-bg-btns .filter-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".logo-bg-btns .filter-pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        stage.style.background = btn.dataset.bg;
+        logo.style.filter = btn.dataset.filter;
+      });
+    });
+  </script>
+  <script type="module" src="./js/firebase.js"></script>
+</body>
+</html>

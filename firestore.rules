@@ -1,0 +1,12 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /products/{id}   { allow read, write: if true; }
+    match /settings/{id}   { allow read, write: if true; }
+    match /store_meta/{id} { allow read, write: if true; }
+    match /coupons/{id}    { allow read, write: if true; }
+    match /orders/{id}     { allow read, write: if true; }
+    match /newsletter/{id} { allow read, write: if true; }
+    match /customers/{id}  { allow read, write: if true; }
+  }
+}
